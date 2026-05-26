@@ -20,7 +20,17 @@ def parse_tencent_stock(code: str, params: List[str]) -> Stock:
         now=now,
         low=number_at(34),
         high=number_at(33),
-        yesterday=yesterday
+        yesterday=yesterday,
+        open=number_at(5),
+        volume=number_at(6),
+        amount=number_at(37),
+        turnover=number_at(38),
+        pe=number_at(39),
+        pb=number_at(40),
+        amplitude=number_at(43),
+        circulating_market_cap=number_at(44),
+        total_market_cap=number_at(45),
+        raw=params
     )
 
 TencentCodeTransform = SimpleCodeTransform(

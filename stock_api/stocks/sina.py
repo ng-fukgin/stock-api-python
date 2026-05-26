@@ -4,8 +4,8 @@ from stock_api.utils.stock import Stock
 from stock_api.utils.constants import COMMON_SH, COMMON_SZ, COMMON_HK, COMMON_US, DEFAULT_NUMBER, DEFAULT_STRING
 
 FIELD_MAP = {
-    COMMON_SH: {"name": 0, "now": 3, "low": 5, "high": 4, "yesterday": 2},
-    COMMON_SZ: {"name": 0, "now": 3, "low": 5, "high": 4, "yesterday": 2},
+    COMMON_SH: {"name": 0, "now": 3, "low": 5, "high": 4, "yesterday": 2, "open": 1, "volume": 8, "amount": 9},
+    COMMON_SZ: {"name": 0, "now": 3, "low": 5, "high": 4, "yesterday": 2, "open": 1, "volume": 8, "amount": 9},
     COMMON_HK: {"name": 1, "now": 6, "low": 5, "high": 4, "yesterday": 3},
     COMMON_US: {"name": 0, "now": 1, "low": 7, "high": 6, "yesterday": 26},
 }
@@ -36,7 +36,11 @@ def parse_sina_stock(code: str, params: List[str]) -> Stock:
         now=now,
         low=number_at(fields["low"]),
         high=number_at(fields["high"]),
-        yesterday=yesterday
+        yesterday=yesterday,
+        open=number_at(fields.get("open", -1)) if "open" in fields else DEFAULT_NUMBER,
+        volume=number_at(fields.get("volume", -1)) if "volume" in fields else DEFAULT_NUMBER,
+        amount=number_at(fields.get("amount", -1)) if "amount" in fields else DEFAULT_NUMBER,
+        raw=params
     )
 
 SinaCodeTransform = SimpleCodeTransform(

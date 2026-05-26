@@ -21,9 +21,9 @@ def parse_eastmoney_stock(code: str, quote: Dict[str, Any]) -> Stock:
 
     now = number_value(get_val(["f43", "f2"]))
     yesterday = number_value(get_val(["f60", "f18"]))
-    percent_val = number_value(get_val(["f170", "f3"]))
+    percent_val = number_value(get_val(["f3"]))
     
-    percent = percent_val / 100 if percent_val else (now / yesterday - 1 if now and yesterday else DEFAULT_NUMBER)
+    percent = percent_val / 100 if percent_val != DEFAULT_NUMBER else (now / yesterday - 1 if now and yesterday else DEFAULT_NUMBER)
     
     return Stock(
         code=code.upper(),
@@ -32,7 +32,17 @@ def parse_eastmoney_stock(code: str, quote: Dict[str, Any]) -> Stock:
         now=now,
         low=number_value(get_val(["f45", "f16"])),
         high=number_value(get_val(["f44", "f15"])),
-        yesterday=yesterday
+        yesterday=yesterday,
+        open=number_value(get_val(["f17", "f46"])),
+        volume=number_value(get_val(["f5", "f47"])),
+        amount=number_value(get_val(["f6", "f48"])),
+        amplitude=number_value(get_val(["f7", "f49"])),
+        turnover=number_value(get_val(["f8", "f50"])),
+        pe=number_value(get_val(["f9", "f51"])),
+        pb=number_value(get_val(["f10", "f52"])),
+        total_market_cap=number_value(get_val(["f20", "f53"])),
+        circulating_market_cap=number_value(get_val(["f21", "f54"])),
+        raw=quote
     )
 
 def transform_eastmoney_code(code: str) -> str:
@@ -46,7 +56,7 @@ def transform_eastmoney_code(code: str) -> str:
 class EastmoneyProvider:
     def __init__(self):
         self.source = "eastmoney"
-        self.quote_fields = "f12,f14,f2,f3,f15,f16,f18"
+        self.quote_fields = "f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f12,f13,f14,f15,f16,f17,f18,f20,f21,f62,f115,f128,f140,f141,f152"
         self.suggest_token = "D43BF722C8E33BDC906FB84D85E326E8"
         self.headers = {
             "Accept": "application/json,text/plain,*/*",
