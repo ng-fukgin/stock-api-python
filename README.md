@@ -287,6 +287,16 @@ stock-api inspect-stock SH600000
 | `low` | float | 今日最低价 |
 | `high` | float | 今日最高价 |
 | `yesterday` | float | 昨日收盘价 |
+| `open` | float | 今日开盘价 |
+| `volume` | float | 成交量（手）|
+| `amount` | float | 成交额（元）|
+| `amplitude` | float | 振幅 |
+| `turnover` | float | 换手率 |
+| `pe` | float | 市盈率（动 / TTM）|
+| `pb` | float | 市净率 |
+| `total_market_cap` | float | 总市值 |
+| `circulating_market_cap` | float | 流通市值 |
+| `raw` | any | 原始接口返回数据 |
 | `source` | str | 数据来源 |
 
 ### Kline（K 线）

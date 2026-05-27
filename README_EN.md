@@ -288,6 +288,16 @@ All output is formatted JSON.
 | `low` | float | Today's low |
 | `high` | float | Today's high |
 | `yesterday` | float | Previous close |
+| `open` | float | Today's open |
+| `volume` | float | Volume (in lots) |
+| `amount` | float | Amount (in CNY) |
+| `amplitude` | float | Amplitude |
+| `turnover` | float | Turnover rate |
+| `pe` | float | PE (Dynamic / TTM) |
+| `pb` | float | PB |
+| `total_market_cap` | float | Total market capitalization |
+| `circulating_market_cap` | float | Circulating market capitalization |
+| `raw` | any | Raw data from API |
 | `source` | str | Data source used |
 
 ### Kline
