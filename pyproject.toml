@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "stock-api-python"
+version = "0.3.0"
+description = "A股 / 港股 / 美股实时行情与 K 线数据接口，纯 Python 实现，零额外依赖"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.8"
+authors = [{name = "ng-fukgin"}]
+keywords = ["stock", "finance", "a-share", "kline", "candlestick", "realtime", "tencent", "eastmoney"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+
+dependencies = ["requests>=2.25"]
+
+[project.optional-dependencies]
+examples = ["matplotlib>=3.5"]
+mcp = ["mcp>=1.0"]
+test = ["pytest>=7.0"]
+
+[project.urls]
+Homepage = "https://github.com/ng-fukgin/stock-api-python"
+Repository = "https://github.com/ng-fukgin/stock-api-python"
+Issues = "https://github.com/ng-fukgin/stock-api-python/issues"
+
+[project.scripts]
+stock-api = "stock_api.cli:main"
+stock-api-mcp = "stock_api.mcp:main"
+
+[tool.setuptools.packages.find]
+include = ["stock_api*"]
+
+[tool.setuptools.package-data]
+stock_api = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+

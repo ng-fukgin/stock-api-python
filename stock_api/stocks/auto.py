@@ -56,4 +56,11 @@ class AutoProvider:
             "sources": sources
         }
 
+    def get_klines(self, code: str, period: str = "day", adjust: str = "none", count: int = 120):
+        """获取 K 线（统一入口，腾讯 -> 东方财富 兜底）。"""
+        from stock_api.stocks import kline as kline_mod
+        return kline_mod.get_klines(
+            code, period=period, adjust=adjust, count=count, source="auto"
+        )
+
 Auto = AutoProvider()

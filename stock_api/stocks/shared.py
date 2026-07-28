@@ -142,3 +142,10 @@ class StockProvider:
                 "status": "error",
                 "error": str(e)
             }
+
+    def get_klines(self, code: str, period: str = "day", adjust: str = "none", count: int = 120):
+        """获取 K 线（统一入口）。详见 stock_api.stocks.kline.get_klines。"""
+        from stock_api.stocks import kline as kline_mod
+        return kline_mod.get_klines(
+            code, period=period, adjust=adjust, count=count, source=self.source
+        )

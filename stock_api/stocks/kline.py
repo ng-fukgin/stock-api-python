@@ -172,6 +172,9 @@ class EastmoneyKline:
     # klt >= 101 为日/周/月，需要加延迟；< 100 为分钟级，不限制
     _THROTTLE_THRESHOLD = 100
 
+    # 复权方式 -> 东方财富 fqt 参数（0 不复权 / 1 前复权 / 2 后复权）
+    ADJUST_FQT = {"none": 0, "qfq": 1, "hfq": 2}
+
     @classmethod
     def get_kline(
         cls,
@@ -179,6 +182,7 @@ class EastmoneyKline:
         klt: int = KLINE_PERIOD_DAILY,
         limit: int = 100,
         throttle: bool = True,
+        adjust: str = "qfq",
     ) -> List[Kline]:
         secid = code_to_secid(code)
         if not secid:
@@ -188,12 +192,13 @@ class EastmoneyKline:
         if throttle and klt >= cls._THROTTLE_THRESHOLD:
             time.sleep(random.uniform(1.0, 3.0))
 
+        fqt = cls.ADJUST_FQT.get(adjust, 1)
         params = {
             "secid": secid,
             "fields1": "f1,f2,f3,f4,f5,f6",
             "fields2": "f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61",
             "klt": klt,
-            "fqt": 1,
+            "fqt": fqt,
             "end": "20500101",
             "lmt": limit,
         }
@@ -234,6 +239,18 @@ class EastmoneyKline:
         # 分钟K线不加延迟
         return cls.get_kline(code, klt, limit, throttle=False)
 
+    @classmethod
+    def get_kline_period(cls, code: str, period: str = "day", limit: int = 120, adjust: str = "qfq") -> List[Kline]:
+        """按统一周期名获取 K 线（供 get_klines 统一入口调用）。
+
+        period 支持 day/week/month/1m/5m/15m/30m/60m。
+        """
+        klt = KLINE_PERIOD_MAP.get(period)
+        if klt is None:
+            return []
+        # throttle 由 get_kline 内部按 klt 自动判断（日/周/月加延迟，分钟不加）
+        return cls.get_kline(code, klt, limit, throttle=True, adjust=adjust)
+
 
 # ==================== 腾讯K线 ====================
 class TencentKline:
@@ -256,24 +273,38 @@ class TencentKline:
 
     # period 值 -> (param 中的周期名, data 中的 key 名)
     PERIOD_MAP = {
-        "daily":   ("day",   "qfqday"),
-        "weekly":  ("week",  "qfqweek"),
-        "monthly": ("month", "qfqmonth"),
+        "day":   ("day",   "qfqday"),
+        "week":  ("week",  "qfqweek"),
+        "month": ("month", "qfqmonth"),
     }
 
+    # 复权方式 -> 腾讯 K 线后缀（空字符串表示不复权）
+    ADJUST_SUFFIX = {"none": "", "qfq": "qfq", "hfq": "hfq"}
+
     @classmethod
-    def _fetch(cls, code: str, period: str, limit: int) -> List[Kline]:
+    def _fetch(cls, code: str, period: str, limit: int, adjust: str = "qfq") -> List[Kline]:
+        """获取单个周期的 K 线。
+
+        Args:
+            code: 股票代码，如 SH600519
+            period: "day" | "week" | "month"
+            limit: 返回条数
+            adjust: "none"（不复权）| "qfq"（前复权）| "hfq"（后复权）
+        """
         symbol = code_to_sina(code)
-        if not symbol:
+        if not symbol or period not in cls.PERIOD_MAP:
             return []
 
-        period_param, data_key = cls.PERIOD_MAP[period]
+        period_param, _ = cls.PERIOD_MAP[period]
+        suffix = cls.ADJUST_SUFFIX.get(adjust, "qfq")
+        # 不复权时腾讯返回 key 不带前缀（day/week/month），复权时带 qfq/hfq 前缀
+        data_key = f"{suffix}{period_param}" if suffix else period_param
 
         # param 格式：symbol,period,start,end,limit,fq
-        # start/end 留空，用连续逗号占位
+        # start/end 留空，用连续逗号占位；fq 为空表示不复权
         params = {
             "_var": f"kline_{period_param}",
-            "param": f"{symbol},{period_param},,,{limit},qfq",
+            "param": f"{symbol},{period_param},,,{limit},{suffix}",
             "r": "0.1",
         }
 
@@ -319,18 +350,24 @@ class TencentKline:
         except Exception as e:
             print(f"TencentKline error: {e}")
         return []
+    @classmethod
+    def get_kline_period(cls, code: str, period: str = "day", limit: int = 120, adjust: str = "qfq") -> List[Kline]:
+        """按统一周期名获取 K 线（供 get_klines 统一入口调用）。"""
+        if period in cls.PERIOD_MAP:
+            return cls._fetch(code, period, limit, adjust)
+        return []
 
     @classmethod
     def get_daily_kline(cls, code: str, limit: int = 100) -> List[Kline]:
-        return cls._fetch(code, "daily", limit)
+        return cls._fetch(code, "day", limit)
 
     @classmethod
     def get_weekly_kline(cls, code: str, limit: int = 100) -> List[Kline]:
-        return cls._fetch(code, "weekly", limit)
+        return cls._fetch(code, "week", limit)
 
     @classmethod
     def get_monthly_kline(cls, code: str, limit: int = 100) -> List[Kline]:
-        return cls._fetch(code, "monthly", limit)
+        return cls._fetch(code, "month", limit)
 
 
 # ==================== 已下线数据源（保留类以兼容旧调用） ====================
@@ -510,3 +547,59 @@ def get_minute_kline(
         limit: 返回条数；东方财富返回的是截止当前最近 N 根 bar，无固定起始日期
     """
     return EastmoneyKline.get_minute_kline(code, minute_type, limit)
+
+
+# ==================== 统一 K 线入口（对齐原版 getKlines 形态） ====================
+
+# 分钟级周期集合（仅东方财富支持）
+_MINUTE_PERIODS = {"1m", "5m", "15m", "30m", "60m"}
+
+
+def get_klines(
+    code: str,
+    period: str = "day",
+    adjust: str = "none",
+    count: int = 120,
+    source: str = "auto",
+) -> List[Kline]:
+    """统一获取 K 线数据，对齐原版 stock-api 的 getKlines 调用形态。
+
+    Args:
+        code: 股票代码，如 SH600519
+        period: "day" | "week" | "month" | "1m" | "5m" | "15m" | "30m" | "60m"
+        adjust: "none"（不复权）| "qfq"（前复权）| "hfq"（后复权）
+        count: 返回条数，默认 120
+        source: "auto" | "tencent" | "sina" | "eastmoney"
+
+    Returns:
+        Kline 列表（按时间升序），失败时返回空列表。
+
+    Notes:
+        - 新浪 K 线接口已下线，source="sina" 时返回空列表
+        - 分钟 K 线仅东方财富支持，其它源会回落到东方财富
+        - 腾讯 K 线支持前/后复权；不复权时取腾讯原始日线
+    """
+    src = (source or "auto").lower()
+    period = period.lower()
+
+    # 分钟 K 线只走东方财富
+    if period in _MINUTE_PERIODS:
+        return EastmoneyKline.get_minute_kline(code, period, count)
+
+    if src == "tencent":
+        return TencentKline.get_kline_period(code, period, count, adjust)
+    if src == "eastmoney":
+        return EastmoneyKline.get_kline_period(code, period, count, adjust)
+    if src == "sina":
+        # 新浪 K 线已下线，返回空
+        return []
+
+    # auto: 腾讯 -> 东方财富 依次兜底
+    for provider in (TencentKline, EastmoneyKline):
+        try:
+            ks = provider.get_kline_period(code, period, count, adjust)
+            if ks:
+                return ks
+        except Exception:
+            continue
+    return []

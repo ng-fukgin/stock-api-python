@@ -7,7 +7,7 @@ FIELD_MAP = {
     COMMON_SH: {"name": 0, "now": 3, "low": 5, "high": 4, "yesterday": 2},
     COMMON_SZ: {"name": 0, "now": 3, "low": 5, "high": 4, "yesterday": 2},
     COMMON_HK: {"name": 1, "now": 6, "low": 5, "high": 4, "yesterday": 3},
-    COMMON_US: {"name": 0, "now": 1, "low": 7, "high": 6, "yesterday": 26},
+    COMMON_US: {"name": 0, "now": 1, "low": 5, "high": 6, "yesterday": 26},
 }
 
 def parse_sina_stock(code: str, params: List[str]) -> Stock:
